@@ -3,7 +3,8 @@ message: "If you use or refer to this work, please credit and cite it."
 title: "Who is worth a retention call?"
 type: software
 authors:
-  - name: "shivya"
+  - given-names: "Shivya"
+    family-names: "Kalra"
     alias: "7shivya7"
 repository-code: "https://github.com/7shivya7/wireless-customer-churn"
 date-released: "2026-12-22"

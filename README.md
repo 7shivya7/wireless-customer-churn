@@ -114,6 +114,6 @@ The data is public. It downloads on its own, with no account, form or approval. 
 
 If you use this code or refer to this work, please credit me and link to this repo:
 
-> shivya (2026). *Who is worth a retention call?* https://github.com/7shivya7/wireless-customer-churn
+> Shivya Kalra (2026). *Who is worth a retention call?* https://github.com/7shivya7/wireless-customer-churn
 
 This covers my code, charts and writing. The source data belongs to its owners and keeps their terms.
