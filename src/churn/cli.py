@@ -37,7 +37,7 @@ def plan(
     typer.echo(f"Expected profit  ${result.expected_profit:,.0f}")
     profits = campaign.outcome(result.customers, offer)
     low, high = campaign.interval(profits) if result.contacts else (0, 0)
-    typer.echo(f"Realized profit  ${profits.sum():,.0f} (95% range ${low:,.0f} to ${high:,.0f})")
+    typer.echo(f"Using who left   ${profits.sum():,.0f} (95% range ${low:,.0f} to ${high:,.0f})")
     typer.echo(f"Saved {out}")
 
 

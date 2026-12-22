@@ -8,7 +8,7 @@ import pandas as pd
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import roc_auc_score
 
-from churn import charts, evaluate, model, page
+from churn import campaign, charts, evaluate, model, page
 from churn.data import DATA_PATH, TARGET, load
 
 OUTPUT = Path("output")
@@ -16,6 +16,17 @@ SCORES = OUTPUT / "scores.csv"
 METRICS = OUTPUT / "metrics.json"
 POPULATION_RATE = 0.02  # monthly churn quoted in the case study, known before any scoring
 KEEP = ["customer", "churn", "months", "eqpdays", "mou", "retcalls", "revenue"]
+
+
+def plan_results(scores: pd.DataFrame) -> dict:
+    """What each calling plan would earn, under the main offer and a weaker one."""
+    everyone = campaign.outcome(campaign.with_bill(scores), page.DEFAULT_OFFER)
+    return {
+        "customers": len(scores),
+        "everyone": everyone.sum(),
+        "keeps_20_percent": asdict(campaign.compare_rankings(scores, page.DEFAULT_OFFER)),
+        "keeps_10_percent": asdict(campaign.compare_rankings(scores, page.WEAK_OFFER)),
+    }
 
 
 def run(data_path: Path = DATA_PATH, docs: Path = Path("docs")) -> dict:
@@ -51,6 +62,8 @@ def run(data_path: Path = DATA_PATH, docs: Path = Path("docs")) -> dict:
     scores.to_csv(SCORES, index=False)
     page.build(scores, docs / "index.html")
     METRICS.write_text(json.dumps(metrics, indent=2))
+    results = metrics | {"plans": plan_results(scores)}
+    (docs / "results.json").write_text(json.dumps(results, indent=2) + "\n")
     charts.anniversary(data.holdout, docs / "anniversary.png")
     charts.predicted_vs_actual(groups, docs / "predicted_vs_actual.png")
     return metrics

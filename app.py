@@ -79,7 +79,7 @@ offer = campaign.Offer(cost=cost, save_rate=save_rate, margin=margin, months_kep
 result = campaign.plan(scores, offer)
 
 everyone = campaign.outcome(campaign.with_bill(scores), offer).sum()
-ranking = campaign.compare_rankings(scores, offer, rounds=200)
+ranking = campaign.compare_rankings(scores, offer)
 
 st.title(f"Call {result.contacts:,} customers, not all {len(scores):,}")
 st.write(
@@ -88,10 +88,10 @@ st.write(
 )
 
 tiles = st.columns(3)
-tiles[0].metric("This list earns", dollars(ranking.by_value), border=True)
+tiles[0].metric("This list would earn", dollars(ranking.by_value), border=True)
 tiles[1].metric("Same calls, by risk alone", dollars(ranking.by_risk), border=True)
 tiles[2].metric("Calling everyone", dollars(everyone), border=True)
-st.caption("Earnings use who really left, not the model's own predictions.")
+st.caption("These use who really left, not the model's own predictions.")
 
 left, right = st.columns([3, 2], gap="large")
 with left:

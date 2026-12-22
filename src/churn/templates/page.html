@@ -40,15 +40,15 @@ footer { max-width: 1180px; margin: 0 auto; padding: 24px; color: var(--soft); f
 </head>
 <body>
 <section class="band top"><div>
-  <h1>Don't call the riskiest customers. Call the ones worth the most.</h1>
-  <p>A phone carrier can make about {{ "{:,}".format(result.contacts | round(-2) | int) }} retention calls. Picked by churn risk alone, they earn about
-    ${{ "{:,}".format((result.by_risk / 50) | round | int * 50) }}. Picked by risk and monthly bill together, the same number of calls earns about
+  <h1>Rank retention calls by risk and bill, not risk alone</h1>
+  <p>Suppose a $3 offer keeps one in five customers who were about to leave, and there's room for about {{ "{:,}".format(result.contacts | round(-2) | int) }} calls. Picked by churn risk alone, they would earn about
+    ${{ "{:,}".format((result.by_risk / 50) | round | int * 50) }}. Picked by risk and monthly bill together, the same number of calls would earn about
     ${{ "{:,}".format((result.by_value / 50) | round | int * 50) }}.</p>
   <div class="planner">
     <div>
       <div class="answer" aria-live="polite">
         <div><strong id="contacts"></strong><span>customers to contact</span></div>
-        <div><strong id="earned"></strong><span>earned, by who really left</span></div>
+        <div><strong id="earned"></strong><span>would be earned, given who really left</span></div>
         <div><strong id="everyone"></strong><span>if everyone were contacted</span></div>
       </div>
       <svg id="curve" height="330" role="img" aria-label="Profit by number of customers contacted, for two ways of ranking them"></svg>
@@ -92,6 +92,8 @@ footer { max-width: 1180px; margin: 0 auto; padding: 24px; color: var(--soft); f
         ${{ "{:,}".format(result.by_value_range[0] | round(-2) | int) }} to ${{ "{:,}".format(result.by_value_range[1] | round(-2) | int) }}.</li>
       <li>The gain over ranking by risk is likely between ${{ "{:,}".format(result.gain_range[0] | round(-2) | int) }} and
         ${{ "{:,}".format(result.gain_range[1] | round(-2) | int) }}.</li>
+      <li>If the offer keeps only one in ten leavers, the gain is between {{ weak.gain_range[0] | dollars }} and
+        {{ weak.gain_range[1] | dollars }}, so it might be nothing.</li>
       <li>A call can also remind someone to leave. Only a real test would show that.</li>
     </ul>
   </div>
@@ -100,7 +102,7 @@ footer { max-width: 1180px; margin: 0 auto; padding: 24px; color: var(--soft); f
 
 <script>
 {
-  const DATA = {{ payload }};
+  const DATA = {{ payload | safe }};
   const $ = (id) => document.getElementById(id);
   const money = (v) => `${v < 0 ? "-" : ""}$${Math.abs(Math.round(v / 10) * 10).toLocaleString("en-US")}`;
   const calls = (i) => Math.min((i + 1) * DATA.step, DATA.customers);

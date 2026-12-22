@@ -40,15 +40,15 @@ footer { max-width: 1180px; margin: 0 auto; padding: 24px; color: var(--soft); f
 </head>
 <body>
 <section class="band top"><div>
-  <h1>Don't call the riskiest customers. Call the ones worth the most.</h1>
-  <p>A phone carrier can make about 1,600 retention calls. Picked by churn risk alone, they earn about
-    $450. Picked by risk and monthly bill together, the same number of calls earns about
+  <h1>Rank retention calls by risk and bill, not risk alone</h1>
+  <p>Suppose a $3 offer keeps one in five customers who were about to leave, and there's room for about 1,600 calls. Picked by churn risk alone, they would earn about
+    $450. Picked by risk and monthly bill together, the same number of calls would earn about
     $2,550.</p>
   <div class="planner">
     <div>
       <div class="answer" aria-live="polite">
         <div><strong id="contacts"></strong><span>customers to contact</span></div>
-        <div><strong id="earned"></strong><span>earned, by who really left</span></div>
+        <div><strong id="earned"></strong><span>would be earned, given who really left</span></div>
         <div><strong id="everyone"></strong><span>if everyone were contacted</span></div>
       </div>
       <svg id="curve" height="330" role="img" aria-label="Profit by number of customers contacted, for two ways of ranking them"></svg>
@@ -92,6 +92,8 @@ footer { max-width: 1180px; margin: 0 auto; padding: 24px; color: var(--soft); f
         $300 to $5,000.</li>
       <li>The gain over ranking by risk is likely between $200 and
         $4,500.</li>
+      <li>If the offer keeps only one in ten leavers, the gain is between -$100 and
+        $1,700, so it might be nothing.</li>
       <li>A call can also remind someone to leave. Only a real test would show that.</li>
     </ul>
   </div>

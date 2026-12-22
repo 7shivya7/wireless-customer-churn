@@ -7,18 +7,18 @@ enough, because profit for the first n calls is
 """
 
 import json
-from importlib.resources import files
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from jinja2 import Template
+from jinja2 import Environment, PackageLoader
 
 from churn.campaign import Offer, compare_rankings, with_bill
 from churn.evaluate import by_risk_group
 
 STEP = 50
 DEFAULT_OFFER = Offer(cost=3.0, save_rate=0.2)
+WEAK_OFFER = Offer(cost=3.0, save_rate=0.1)
 
 
 def _running_totals(scored: pd.DataFrame, order: pd.Series) -> dict[str, list[float]]:
@@ -43,10 +43,13 @@ def build(scores: pd.DataFrame, path: Path) -> None:
         "groups": groups[["predicted", "actual"]].round(4).to_dict("list"),
         "tenure": {"months": tenure.index.tolist(), "churn": tenure.round(4).tolist()},
     }
-    template = Template(files("churn").joinpath("templates/page.html").read_text("utf-8"))
+    env = Environment(loader=PackageLoader("churn"), autoescape=True)
+    env.filters["dollars"] = lambda v: f"{'-' if v < 0 else ''}${abs(round(v, -2)):,.0f}"
+    template = env.get_template("page.html")
     html = template.render(
         payload=json.dumps(payload, separators=(",", ":")),
         result=compare_rankings(scores, DEFAULT_OFFER),
+        weak=compare_rankings(scores, WEAK_OFFER),
         customers=len(scored),
     )
     path.write_text(html, encoding="utf-8")
