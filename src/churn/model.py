@@ -59,7 +59,7 @@ def compare(x: pd.DataFrame, y: pd.Series) -> pd.Series:
     folds = StratifiedKFold(5, shuffle=True, random_state=SEED)
     return pd.Series(
         {
-            name: cross_val_score(model, x, y, cv=folds, scoring="roc_auc", n_jobs=-1).mean()
+            name: cross_val_score(model, x, y, cv=folds, scoring="roc_auc").mean()
             for name, model in candidates().items()
         }
     )

@@ -43,7 +43,7 @@
   },
   "model": "Boosting, added ratios",
   "cross_validated_auc": {
-    "Logistic regression": 0.6330389375000001,
+    "Logistic regression": 0.6330368875,
     "Boosting, raw columns": 0.6787767999999998,
     "Boosting, added ratios": 0.6871869374999999
   }
