@@ -1,22 +1,21 @@
 """Retention planner: change the offer and see who is worth contacting."""
 
-import json
-
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 from churn import campaign, pipeline
-from churn.charts import CORAL, INK, SAND, SOFT, TEAL
+
+INK, SOFT, TEAL, CORAL, SAND = "#12302f", "#5d7472", "#0f766e", "#e4572e", "#c9d3cb"
 
 st.set_page_config(page_title="Retention planner", page_icon="📱", layout="wide")
 
 
 @st.cache_data(show_spinner="Training the model, about a minute the first time")
-def load() -> tuple[pd.DataFrame, dict]:
+def load() -> pd.DataFrame:
     if not pipeline.SCORES.exists():
         pipeline.run()
-    return pd.read_csv(pipeline.SCORES), json.loads(pipeline.METRICS.read_text())
+    return pd.read_csv(pipeline.SCORES)
 
 
 def dollars(value: float) -> str:
@@ -64,7 +63,7 @@ def profit_chart(result: campaign.Plan) -> go.Figure:
     return fig
 
 
-scores, metrics = load()
+scores = load()
 
 with st.sidebar:
     st.header("The offer")
@@ -78,7 +77,7 @@ with st.sidebar:
 offer = campaign.Offer(cost=cost, save_rate=save_rate, margin=margin, months_kept=months)
 result = campaign.plan(scores, offer)
 
-everyone = campaign.outcome(campaign.with_bill(scores), offer).sum()
+everyone = campaign.outcome(scores, offer).sum()
 ranking = campaign.compare_rankings(scores, offer)
 
 st.title(f"Call {result.contacts:,} customers, not all {len(scores):,}")
@@ -107,7 +106,7 @@ st.subheader("Contact list")
 if result.contacts == 0:
     st.info("At this cost nobody is worth contacting. Try a cheaper offer.")
 else:
-    shown = result.customers.drop(columns=["churn", "retcalls"])
+    shown = result.customers.drop(columns="churn")
     st.dataframe(
         shown,
         hide_index=True,

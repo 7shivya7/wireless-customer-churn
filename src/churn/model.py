@@ -7,7 +7,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_val_score
-from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, QuantileTransformer
 
 SEED = 0
@@ -54,19 +54,15 @@ def candidates() -> dict[str, BaseEstimator]:
     }
 
 
-def compare(x: pd.DataFrame, y: pd.Series) -> pd.DataFrame:
-    """Five fold cross validation on the training sample only."""
+def compare(x: pd.DataFrame, y: pd.Series) -> pd.Series:
+    """Average AUC of each model over five folds of the training sample."""
     folds = StratifiedKFold(5, shuffle=True, random_state=SEED)
-    aucs = {
-        name: cross_val_score(model, x, y, cv=folds, scoring="roc_auc", n_jobs=-1)
-        for name, model in candidates().items()
-    }
-    table = pd.DataFrame(aucs).agg(["mean", "std"]).T
-    return table.sort_values("mean", ascending=False)
-
-
-def fit(name: str, x: pd.DataFrame, y: pd.Series) -> BaseEstimator | Pipeline:
-    return candidates()[name].fit(x, y)
+    return pd.Series(
+        {
+            name: cross_val_score(model, x, y, cv=folds, scoring="roc_auc", n_jobs=-1).mean()
+            for name, model in candidates().items()
+        }
+    )
 
 
 def to_population_rate(p: np.ndarray, population: float, sample: float = 0.5) -> np.ndarray:

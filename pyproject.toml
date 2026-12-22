@@ -5,7 +5,6 @@ description = "Rank phone customers by churn risk and size a retention campaign 
 requires-python = ">=3.12"
 dependencies = [
     "jinja2>=3.1",
-    "matplotlib>=3.10",
     "numpy>=2.2",
     "pandas>=2.3",
     "plotly>=6.0",

@@ -1,11 +1,6 @@
 {
-  "model": "Boosting, added ratios",
-  "cross_validated_auc": {
-    "Boosting, added ratios": 0.6872,
-    "Boosting, raw columns": 0.6788,
-    "Logistic regression": 0.633
-  },
-  "holdout_auc": 0.6775,
+  "customers": 31047,
+  "holdout_auc": 0.67750632770311,
   "holdout_churn": 0.019615421779882115,
   "predicted_churn": 0.019399662226818284,
   "lift_top_10pct": {
@@ -19,42 +14,37 @@
     "high": 1.3436881530712819
   },
   "churners_in_top_10pct": 0.2660098522167488,
-  "top_features": {
-    "mou": 0.0416,
-    "eqpdays": 0.0396,
-    "months": 0.034,
-    "changem": 0.0294,
-    "changer": 0.011,
-    "recchrge": 0.0084
+  "plan_everyone": -60796.134348768,
+  "plan_keeps_20pct": {
+    "contacts": 1598,
+    "by_value": 2558.0911867199993,
+    "by_value_range": [
+      323.5439124600014,
+      5035.807793135999
+    ],
+    "by_risk": 454.7240248319995,
+    "gain_range": [
+      164.00358983280006,
+      4478.579012419197
+    ]
   },
-  "plans": {
-    "customers": 31047,
-    "everyone": -60796.134348768,
-    "keeps_20_percent": {
-      "contacts": 1598,
-      "by_value": 2558.0911867199993,
-      "by_value_range": [
-        323.5439124600014,
-        5035.807793135999
-      ],
-      "by_risk": 454.7240248319995,
-      "gain_range": [
-        164.00358983280006,
-        4478.579012419197
-      ]
-    },
-    "keeps_10_percent": {
-      "contacts": 237,
-      "by_value": 509.75639520000016,
-      "by_value_range": [
-        -281.6754214319999,
-        1566.6936183959997
-      ],
-      "by_risk": -153.6763953599999,
-      "gain_range": [
-        -141.29006465999998,
-        1714.1510121959993
-      ]
-    }
+  "plan_keeps_10pct": {
+    "contacts": 237,
+    "by_value": 509.75639520000016,
+    "by_value_range": [
+      -281.6754214319999,
+      1566.6936183959997
+    ],
+    "by_risk": -153.6763953599999,
+    "gain_range": [
+      -141.29006465999998,
+      1714.1510121959993
+    ]
+  },
+  "model": "Boosting, added ratios",
+  "cross_validated_auc": {
+    "Logistic regression": 0.6330389375000001,
+    "Boosting, raw columns": 0.6787767999999998,
+    "Boosting, added ratios": 0.6871869374999999
   }
 }

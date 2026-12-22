@@ -12,7 +12,7 @@ I scored 31,047 phone customers the model had never seen, then checked each call
 |---|---|
 | Type of project | Predictive modeling (classification) and campaign profit analysis |
 | Languages | Python, with HTML, CSS and JavaScript for the web page |
-| Libraries | pandas, NumPy, scikit-learn, Matplotlib, Plotly, Jinja2 |
+| Libraries | pandas, NumPy, scikit-learn, Plotly, Jinja2 |
 | App and command line | Streamlit, Typer |
 | Checks and platform | pytest, Ruff, Git, GitHub, GitHub Actions |
 
@@ -40,16 +40,14 @@ No calls were really made. The table uses who really left, plus four assumptions
 
 **The riskiest moment is month 11.** Churn reaches 4.1%, twice the average. It looks like contracts ending, but the file has no contract dates, so that's my guess.
 
-![Churn by month](docs/anniversary.png)
-
 **The risk scores can be used as real probabilities.** That matters here, because the profit math multiplies them by dollars.
 
-![Predicted and actual churn](docs/predicted_vs_actual.png)
+![Churn by month, and predicted against actual churn](docs/checks.png)
 
 ## Try it
 
 ```bash
-pip install -e ".[dev]"
+pip install -r requirements.txt -e ".[dev]"
 churn train                          # download, train, score, about a minute
 streamlit run app.py                 # the planner, with a contact list to download
 churn plan --cost 3 --save-rate 0.2  # the same plan as a CSV
@@ -89,13 +87,19 @@ flowchart LR
 |---|---|
 | What each plan would earn, and the ranges | [`campaign.py`](src/churn/campaign.py), saved in [`docs/results.json`](docs/results.json) |
 | Lift, AUC, predicted and actual churn | [`evaluate.py`](src/churn/evaluate.py) and [`pipeline.py`](src/churn/pipeline.py), same file |
-| Churn by month | [`charts.py`](src/churn/charts.py) |
+| Churn by month | [`page.py`](src/churn/page.py) |
 
 `churn train` downloads the data, checks it is the same file I used, and rebuilds all of it. A [test](tests/test_readme.py) fails if the main tables here stop matching the results.
 
 ## Data
 
 Cell2Cell, a teaching case from the Teradata Center for Customer Relationship Management at Duke University. `churn train` downloads it from a [public copy](https://github.com/carlconste/cell2cell).
+
+## Rebuild it on your own machine
+
+You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux, Windows and macOS after every change, then [checks them](.github/workflows/tests.yml) against this README.
+
+The data is public. It downloads on its own, with no account, form or approval. If the link ever stops working, get the Cell2Cell file elsewhere and save it as `data/cell2cell.csv`.
 
 ## Can this be reused?
 
@@ -105,3 +109,11 @@ Cell2Cell, a teaching case from the Teradata Center for Customer Relationship Ma
 - The case uses a made-up company name and doesn't say how the data was prepared. Don't quote these results as facts about a real carrier.
 - The dollar figures depend on my assumptions about the offer. They show the method, not what a real campaign would earn.
 - The code has no license either, so please ask me before reusing it.
+
+## Credit and citation
+
+If you use this code or refer to this work, please credit me and link to this repo:
+
+> shivya (2026). *Who is worth a retention call?* https://github.com/7shivya7/wireless-customer-churn
+
+This covers my code, charts and writing. The source data belongs to its owners and keeps their terms.

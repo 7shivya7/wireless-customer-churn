@@ -1,18 +1,7 @@
 """How well a ranking finds churners."""
 
-from dataclasses import dataclass
-
 import numpy as np
 import pandas as pd
-
-
-@dataclass(frozen=True)
-class Lift:
-    """Churn rate in the riskiest slice, as a multiple of the overall rate."""
-
-    value: float
-    low: float
-    high: float
 
 
 def _lift(churned: np.ndarray, score: np.ndarray, share: float) -> float:
@@ -21,27 +10,19 @@ def _lift(churned: np.ndarray, score: np.ndarray, share: float) -> float:
     return churned[riskiest].mean() / churned.mean()
 
 
-def lift(churned, score, share: float = 0.1, rounds: int = 1000, seed: int = 0) -> Lift:
-    """Lift with a 95% bootstrap interval, resampling customers."""
+def lift(churned: pd.Series, score, share: float = 0.1, rounds: int = 1000) -> dict[str, float]:
+    """Churn in the riskiest slice as a multiple of average, with a 95% bootstrap range."""
     churned, score = np.asarray(churned), np.asarray(score, dtype=float)
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(0)
     resamples = (rng.integers(0, len(score), len(score)) for _ in range(rounds))
     low, high = np.percentile([_lift(churned[i], score[i], share) for i in resamples], [2.5, 97.5])
-    return Lift(_lift(churned, score, share), low, high)
+    return {"value": _lift(churned, score, share), "low": low, "high": high}
 
 
-def by_risk_group(churned, risk, groups: int = 10) -> pd.DataFrame:
+def by_risk_group(scored: pd.DataFrame, groups: int = 10) -> pd.DataFrame:
     """Predicted against actual churn. Group 1 holds the highest scores."""
-    d = pd.DataFrame({"churned": np.asarray(churned), "risk": np.asarray(risk)})
-    d = d.sort_values("risk", ascending=False, ignore_index=True)
-    d["group"] = d.index * groups // len(d) + 1
-    table = d.groupby("group").agg(
-        customers=("churned", "size"),
-        churners=("churned", "sum"),
-        actual=("churned", "mean"),
-        predicted=("risk", "mean"),
-    )
-    return table.assign(
-        lift=table["actual"] / d["churned"].mean(),
-        churners_found=table["churners"].cumsum() / table["churners"].sum(),
+    ranked = scored.sort_values("risk", ascending=False, ignore_index=True)
+    group = ranked.index * groups // len(ranked) + 1
+    return ranked.groupby(group).agg(
+        churners=("churn", "sum"), actual=("churn", "mean"), predicted=("risk", "mean")
     )

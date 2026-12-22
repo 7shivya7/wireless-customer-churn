@@ -31,18 +31,11 @@ class Plan:
     customers: pd.DataFrame
 
 
-def with_bill(scored: pd.DataFrame) -> pd.DataFrame:
-    """Fill the few missing bills with the median, and treat credits as zero."""
-    bill = scored["revenue"].fillna(scored["revenue"].median()).clip(lower=0)
-    return scored.assign(revenue=bill)
-
-
 def plan(scored: pd.DataFrame, offer: Offer) -> Plan:
     """Contact everyone whose expected profit is above zero, best first.
 
     `scored` needs the columns customer, risk and revenue.
     """
-    scored = with_bill(scored)
     ranked = scored.assign(expected_profit=offer.expected_profit(scored["risk"], scored["revenue"]))
     ranked = ranked.sort_values("expected_profit", ascending=False, ignore_index=True)
     curve = pd.DataFrame(
@@ -87,7 +80,6 @@ def compare_rankings(scored: pd.DataFrame, offer: Offer) -> RankingComparison:
     The gain is resampled over all customers, with both lists marked on the same rows, so
     customers on both lists cancel out.
     """
-    scored = with_bill(scored)
     contacts = plan(scored, offer).contacts
     profits = outcome(scored, offer)
 

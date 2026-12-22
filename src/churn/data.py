@@ -2,7 +2,6 @@
 
 import hashlib
 import urllib.request
-from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
@@ -12,48 +11,26 @@ URL = (
     "feb0837046e2fb083596670164fae5369b30e24e/cell2cell.csv"
 )
 SHA256 = "92770e61ca8f4921de0139d9bb70e22b7dbc07220334c23f26f6699e7e6482bf"
-DATA_PATH = Path("data/cell2cell.csv")
-
-ID, TARGET, SAMPLE_FLAG = "customer", "churn", "calibrat"
-NOT_FEATURES = [ID, TARGET, SAMPLE_FLAG, "churndep"]
+PATH = Path("data/cell2cell.csv")
+NOT_FEATURES = ["customer", "churn", "calibrat", "churndep"]
 
 
-@dataclass(frozen=True)
-class ChurnData:
-    """`train` was built to be half churners. `holdout` keeps the real rate of about 2%."""
-
-    train: pd.DataFrame
-    holdout: pd.DataFrame
-
-    @property
-    def features(self) -> list[str]:
-        return [c for c in self.train.columns if c not in NOT_FEATURES]
-
-
-def download(path: Path = DATA_PATH) -> Path:
-    """Fetch the file once, and refuse any version other than the one this was built on."""
-    if path.exists():
-        return path
+def download() -> None:
+    """Fetch the file, and refuse any version other than the one this was built on."""
     with urllib.request.urlopen(URL, timeout=60) as response:
         content = response.read()
     if hashlib.sha256(content).hexdigest() != SHA256:
         raise ValueError("Downloaded file does not match the expected checksum")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(content)
-    return path
+    PATH.parent.mkdir(exist_ok=True)
+    PATH.write_bytes(content)
 
 
-def clean(raw: pd.DataFrame) -> pd.DataFrame:
-    if raw[ID].duplicated().any():
-        raise ValueError("Customer IDs should be unique")
-    ages = raw[["age1", "age2"]]
-    return raw.assign(**ages.mask(ages == 0))  # 0 means the age is unknown
-
-
-def load(path: Path = DATA_PATH) -> ChurnData:
-    df = clean(pd.read_csv(download(path)))
-    in_train = df[SAMPLE_FLAG] == 1
-    return ChurnData(
-        train=df[in_train].reset_index(drop=True),
-        holdout=df[~in_train].reset_index(drop=True),
-    )
+def load() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The training half was built to be 50% churners. The holdout keeps the real 2%."""
+    if not PATH.exists():
+        download()
+    df = pd.read_csv(PATH)
+    ages = df[["age1", "age2"]]
+    df[["age1", "age2"]] = ages.mask(ages == 0)  # 0 means the age is unknown
+    in_training = df["calibrat"] == 1
+    return df[in_training].reset_index(drop=True), df[~in_training].reset_index(drop=True)

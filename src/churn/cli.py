@@ -14,7 +14,7 @@ app = typer.Typer(help=__doc__, no_args_is_help=True)
 
 @app.command()
 def train() -> None:
-    """Train the model, score the holdout customers and redraw the charts."""
+    """Train the model, score the holdout customers and rebuild the page."""
     typer.echo(json.dumps(pipeline.run(), indent=2))
 
 

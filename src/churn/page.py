@@ -13,9 +13,10 @@ import numpy as np
 import pandas as pd
 from jinja2 import Environment, PackageLoader
 
-from churn.campaign import Offer, compare_rankings, with_bill
+from churn.campaign import Offer, compare_rankings
 from churn.evaluate import by_risk_group
 
+PAGE = Path("docs/index.html")
 STEP = 50
 DEFAULT_OFFER = Offer(cost=3.0, save_rate=0.2)
 WEAK_OFFER = Offer(cost=3.0, save_rate=0.1)
@@ -30,9 +31,8 @@ def _running_totals(scored: pd.DataFrame, order: pd.Series) -> dict[str, list[fl
     return {"predicted": predicted.round(1).tolist(), "actual": actual.round(1).tolist()}
 
 
-def build(scores: pd.DataFrame, path: Path) -> None:
-    scored = with_bill(scores)
-    groups = by_risk_group(scored["churn"], scored["risk"])
+def build(scored: pd.DataFrame) -> None:
+    groups = by_risk_group(scored)
     tenure = scored[scored["months"].between(6, 30)].groupby("months")["churn"].mean()
     payload = {
         "step": STEP,
@@ -48,8 +48,9 @@ def build(scores: pd.DataFrame, path: Path) -> None:
     template = env.get_template("page.html")
     html = template.render(
         payload=json.dumps(payload, separators=(",", ":")),
-        result=compare_rankings(scores, DEFAULT_OFFER),
-        weak=compare_rankings(scores, WEAK_OFFER),
+        result=compare_rankings(scored, DEFAULT_OFFER),
+        weak=compare_rankings(scored, WEAK_OFFER),
         customers=len(scored),
     )
-    path.write_text(html, encoding="utf-8")
+    PAGE.parent.mkdir(exist_ok=True)
+    PAGE.write_text(html, encoding="utf-8")
