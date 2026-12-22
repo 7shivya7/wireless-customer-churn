@@ -1,0 +1,41 @@
+[project]
+name = "churn"
+version = "1.0.0"
+description = "Rank phone customers by churn risk and size a retention campaign that makes money"
+requires-python = ">=3.12"
+dependencies = [
+    "jinja2>=3.1",
+    "matplotlib>=3.10",
+    "numpy>=2.2",
+    "pandas>=2.3",
+    "plotly>=6.0",
+    "scikit-learn>=1.7",
+    "streamlit>=1.45",
+    "typer>=0.15",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.11"]
+
+[project.scripts]
+churn = "churn.cli:app"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+churn = ["templates/*.html"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
